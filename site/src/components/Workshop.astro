@@ -1,0 +1,54 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<div class="workshop" data-workshop data-model-root={`${base}models/`}>
+  <section class="workshop-hero" aria-labelledby="workshop-title">
+    <div class="intro">
+      <p class="eyebrow">Modular desk hardware</p>
+      <h1 id="workshop-title">DeskShelf<br />Workshop</h1>
+      <p class="intro-copy">Explore the two-rail shelf and the ENHET clip system. View the assemblies, inspect individual prints, and download the parts you need.</p>
+      <div class="actions">
+        <a class="primary-action" href="#catalog">Browse parts</a>
+        <a class="secondary-action" href={`${base}assembly/`}>Assembly guide</a>
+      </div>
+    </div>
+    <section class="viewer" aria-label="Interactive model preview">
+      <div class="viewer-toolbar">
+        <label for="assembly-select">Assembly</label>
+        <select id="assembly-select" data-assembly>
+          <option value="gridfinity">Gridfinity shelf</option>
+          <option value="drawing">Drawing tablet</option>
+          <option value="laptop">A06 laptop mount</option>
+          <option value="enhet">ENHET Hue mount</option>
+        </select>
+        <button type="button" data-reset>Reset view</button>
+      </div>
+      <div class="scene" data-scene aria-label="3D model"></div>
+      <div class="viewer-caption">
+        <span data-view-title>5×5 Gridfinity on two oak rails</span>
+        <span data-view-status role="status">Loading model</span>
+      </div>
+      <details class="assembly-parts" data-assembly-parts>
+        <summary>STLs shown in this assembly</summary>
+        <ul data-assembly-list></ul>
+      </details>
+    </section>
+  </section>
+  <section id="catalog" class="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+      <div>
+        <p class="eyebrow">Print library</p>
+        <h2 id="catalog-title">Find a part</h2>
+      </div>
+      <label>Filter parts <input type="search" data-filter placeholder="Try “tablet” or “cable”" /></label>
+    </div>
+    <p>Choose a part to preview it above, or download its STL for your slicer.</p>
+    <div data-catalog></div>
+    <noscript>Enable JavaScript to browse the interactive catalog.</noscript>
+  </section>
+</div>
+<script>
+  import { startWorkshop } from './workshop-viewer';
+  const workshop = document.querySelector<HTMLElement>('[data-workshop]');
+  if (workshop) startWorkshop(workshop);
+</script>

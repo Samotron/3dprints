@@ -1,0 +1,17 @@
+{
+  "name": "deskshelf-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "python3 scripts/build-assets.py",
+    "dev": "pnpm assets && astro dev",
+    "build": "pnpm assets && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14",
+    "three": "^0.183.0"
+  }
+}

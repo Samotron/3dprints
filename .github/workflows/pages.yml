@@ -1,0 +1,48 @@
+name: Deploy DeskShelf Workshop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'deskshelf/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenSCAD
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y openscad
+      - name: Build and upload the catalog
+        uses: withastro/action@v6
+        with:
+          path: site
+          node-version: 24
+          package-manager: pnpm@12.3.4
+        env:
+          DESKSHELF_PAGES: '1'
+
+  deploy:
+    runs-on: ubuntu-24.04
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the catalog
+        id: deployment
+        uses: actions/deploy-pages@v5
