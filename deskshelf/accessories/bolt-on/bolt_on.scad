@@ -3,7 +3,7 @@
 use <../gridfinity/gridfinity.scad>
 use <../a06/compact.scad>
 
-part="bolt_adapter"; // [bolt_adapter,utility_deck,bolt_gridfinity,supported_platform,cable_drop_base,cable_drop,cable_winder,power_brick_cradle,rail_stop,drawing_tablet_cradle]
+part="bolt_adapter"; // [bolt_adapter,utility_deck,bolt_gridfinity,supported_platform,cable_drop_base,cable_drop,cable_winder,power_brick_cradle,rail_stop,drawing_tablet_cradle,stylus_rest,cable_parking_strip,ruler_rack]
 brick_length=132;
 brick_width=58;
 tablet_angle=15;
@@ -166,6 +166,44 @@ module drawing_tablet_cradle(){
  }
 }
 
+module stylus_rest(){
+ union(){
+  utility_deck(54);
+  difference(){
+   translate([-14,7,deck_h-eps])cube([163,19,8+eps]);
+   translate([-10,16.5,deck_h+7.6])rotate([0,90,0])cylinder(d=13,h=155);
+  }
+ }
+}
+
+module cable_parking_strip(){
+ slots=[[-19,3.5],[0,4.5],[19,5.5]];
+ difference(){
+  union(){
+   utility_deck(60);
+   translate([129,-30,deck_h-eps])cube([24,60,6+eps]);
+  }
+  for(slot=slots){
+   translate([137,slot[0],-eps])cylinder(d=slot[1],h=deck_h+6+2*eps);
+   translate([137,slot[0]-slot[1]/2,-eps])
+    cube([17,slot[1],deck_h+6+2*eps]);
+  }
+ }
+}
+
+module ruler_rack(){
+ // The channels run along the deck so longer rulers can overhang the ends.
+ union(){
+  utility_deck(56);
+  for(x=[7,121])
+   difference(){
+    translate([x,5,deck_h-eps])cube([16,21,17+eps]);
+    translate([x-eps,8,deck_h+.3])cube([16+2*eps,4,17]);
+    translate([x-eps,15,deck_h+.3])cube([16+2*eps,7,17]);
+   }
+ }
+}
+
 if(part=="bolt_adapter")bolt_adapter();
 else if(part=="utility_deck")utility_deck();
 else if(part=="bolt_gridfinity")bolt_gridfinity();
@@ -176,3 +214,6 @@ else if(part=="cable_winder")cable_winder();
 else if(part=="power_brick_cradle")power_brick_cradle();
 else if(part=="rail_stop")rail_stop();
 else if(part=="drawing_tablet_cradle")drawing_tablet_cradle();
+else if(part=="stylus_rest")stylus_rest();
+else if(part=="cable_parking_strip")cable_parking_strip();
+else if(part=="ruler_rack")ruler_rack();

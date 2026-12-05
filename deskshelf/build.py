@@ -19,7 +19,7 @@ MODELS = {
     'accessories/gridfinity': ('gridfinity.scad', 'baseplate clip_adapter catchall cable_tray phone_stand headphone_stand notebook_rack'),
     'accessories/keyed': ('rail_accessories.scad', 'controller_cradle tablet_stand speaker_platform bookend pencil_cup sticky_note_tray document_holder side_document_holder watch_stand earbud_tray charger_puck_tray cup_holder coaster glasses_tray photo_holder nut_mount led_puck_tray cable_organizer'),
     'accessories/hue-enhet': ('hue_enhet.scad', 'mount_clip mount_pad cable_clip fit_gauge utility_hook tie_anchor label_holder photo_holder ball_photo_holder ball_photo_end corner_guide upright_clip'),
-    'accessories/bolt-on': ('bolt_on.scad', 'bolt_adapter utility_deck bolt_gridfinity supported_platform cable_drop_base cable_drop cable_winder power_brick_cradle rail_stop drawing_tablet_cradle'),
+    'accessories/bolt-on': ('bolt_on.scad', 'bolt_adapter utility_deck bolt_gridfinity supported_platform cable_drop_base cable_drop cable_winder power_brick_cradle rail_stop drawing_tablet_cradle stylus_rest cable_parking_strip ruler_rack'),
     'archive/accessories-v1': ('accessories.scad', 'cable_comb dock_hanger headphone_hook drawer_runner drawer'),
     'archive/shelf-v1': ('shelf.scad', 'frame plate test'),
     'archive/laptop-v1': ('dual_laptop_stand.scad', 'dual_laptop_stand_pair:pair'),
