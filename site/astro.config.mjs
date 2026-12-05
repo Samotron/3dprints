@@ -12,7 +12,7 @@ export default defineConfig({
       favicon: '/favicon.png',
       description: 'OpenSCAD models and assembly previews for the two-rail DeskShelf and IKEA ENHET.',
       customCss: ['./src/workshop.css'],
-      sidebar: [{ label: 'Assembly', slug: 'assembly' }],
+      sidebar: [{ label: 'Assembly', slug: 'assembly' }, { label: 'Build plate', slug: 'build-plate' }],
     }),
   ],
 });

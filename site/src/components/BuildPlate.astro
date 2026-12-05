@@ -1,0 +1,46 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<div class="workshop plate-workshop" data-plate-editor data-model-root={`${base}models/`}>
+  <p class="eyebrow"><a href={`${base}#catalog`}>STL catalog</a></p>
+  <h1>Build plate</h1>
+  <p>Arrange several STL parts, then download the plate or slice it in the browser.</p>
+  <div class="plate-columns">
+    <section aria-label="Build plate layout">
+      <div class="plate-toolbar">
+        <label>Width (mm) <input data-bed-width type="number" min="30" max="1000" value="220" /></label>
+        <label>Depth (mm) <input data-bed-depth type="number" min="30" max="1000" value="220" /></label>
+        <button type="button" data-pack>Auto arrange</button>
+      </div>
+      <canvas data-bed width="720" height="580" aria-label="Top view of the build plate. Drag a part or adjust its position in the parts list."></canvas>
+      <p role="status" data-plate-status>Loading catalog</p>
+    </section>
+    <section class="plate-panel" aria-labelledby="plate-parts">
+      <h2 id="plate-parts">Parts on this plate</h2>
+      <form data-add-form>
+        <label for="plate-part-catalog">Add a catalog part</label>
+        <select id="plate-part-catalog" data-plate-catalog required>
+          <option value="">Choose an STL</option>
+        </select>
+        <button type="submit">Add</button>
+      </form>
+      <div data-plate-items></div>
+      <div class="plate-toolbar">
+        <button type="button" data-export disabled>Download plate STL</button>
+        <button type="button" data-slice disabled>Open online slicer</button>
+      </div>
+    </section>
+  </div>
+  <section data-slicer-section hidden aria-labelledby="slicer-title">
+    <h2 id="slicer-title">Online slicer</h2>
+    <p data-slicer-status role="status">Loading Kiri:Moto</p>
+    <p>In Kiri:Moto, select your exact printer and filament, then use <strong>Slice</strong> and review the toolpaths before exporting. The plate dimensions above set the layout preview.</p>
+    <p><a href="https://grid.space/kiri/" target="_blank" rel="noopener noreferrer">Open Kiri:Moto in a new tab</a> and import the downloaded plate STL if the embedded slicer is unavailable.</p>
+    <iframe data-slicer title="Kiri:Moto online slicer" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </section>
+</div>
+<script>
+  import { setupPlate } from './build-plate';
+  const editor = document.querySelector<HTMLElement>('[data-plate-editor]');
+  if (editor) setupPlate(editor);
+</script>

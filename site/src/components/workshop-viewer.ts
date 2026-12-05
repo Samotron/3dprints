@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { readPlate, savePlate } from './plate-selection';
 
 type Part = { folder: string; name: string };
 type Vector = [number, number, number];
@@ -346,7 +347,21 @@ export async function startWorkshop(root: HTMLElement) {
           download.download = `${name}.stl`;
           download.textContent = 'STL';
           download.setAttribute('aria-label', `Download ${label(name)} STL`);
-          item.append(preview, download);
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.textContent = 'Add to plate';
+          add.setAttribute('aria-label', `Add ${label(name)} to build plate`);
+          add.addEventListener('click', () => {
+            const plate = readPlate();
+            plate.push({ folder, name, x: -1, y: -1, angle: 0 });
+            savePlate(plate);
+            add.textContent = 'Added';
+            setTimeout(() => { add.textContent = 'Add to plate'; }, 1500);
+          });
+          const actions = document.createElement('span');
+          actions.className = 'part-actions';
+          actions.append(download, add);
+          item.append(preview, actions);
           list.append(item);
         }
         const familyButton = document.createElement('button');

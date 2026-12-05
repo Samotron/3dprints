@@ -117,3 +117,49 @@
 .assembly-parts ul { margin: .65rem 0 .15rem; }
 .assembly-parts a { color: var(--work-ink); }
 .viewer-toolbar select { max-inline-size: min(100%, 24rem); }
+.workshop .part-actions { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: .3rem; }
+.workshop .part-actions button { font-size: .875rem; white-space: nowrap; }
+.plate-workshop { padding-block: 1rem 3rem; }
+.plate-workshop h1 { font-size: clamp(2.7rem, 6vw, 4.7rem); margin-bottom: 1rem; }
+.plate-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+.plate-toolbar, .plate-workshop form, .plate-item-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .5rem;
+  margin-block: .75rem;
+}
+.plate-toolbar label, .plate-item-controls label { display: grid; gap: .2rem; }
+.plate-toolbar input, .plate-item-controls input { width: 6rem; }
+.plate-workshop form select { max-width: min(100%, 20rem); }
+.plate-workshop label { font-size: .875rem; }
+.plate-workshop button:disabled { opacity: .55; cursor: default; }
+.plate-workshop canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  border-radius: .5rem;
+  border: 1px solid var(--work-edge);
+}
+.plate-panel, .plate-item {
+  border: 1px solid var(--work-edge);
+  border-radius: .45rem;
+  padding: 1rem;
+}
+.plate-item + .plate-item { margin-top: .65rem; }
+.plate-item-controls { margin-bottom: 0; }
+.plate-item-controls button { font-size: .875rem; }
+.plate-workshop iframe {
+  width: 100%;
+  min-height: min(75vh, 800px);
+  border: 1px solid var(--work-edge);
+}
+@media (max-width: 50rem) {
+  .plate-columns { grid-template-columns: minmax(0, 1fr); }
+}
