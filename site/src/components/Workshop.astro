@@ -14,12 +14,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     </div>
     <section class="viewer" aria-label="Interactive model preview">
       <div class="viewer-toolbar">
-        <label for="assembly-select">Assembly</label>
+        <label for="assembly-select">3D view</label>
         <select id="assembly-select" data-assembly>
-          <option value="gridfinity">Gridfinity shelf</option>
-          <option value="drawing">Drawing tablet</option>
-          <option value="laptop">A06 laptop mount</option>
-          <option value="enhet">ENHET Hue mount</option>
+          <optgroup label="Featured assemblies" data-featured></optgroup>
+          <optgroup label="OpenSCAD assemblies" data-cad-assemblies></optgroup>
+          <optgroup label="Print layouts" data-plates></optgroup>
+          <optgroup label="All parts in a family" data-families></optgroup>
         </select>
         <button type="button" data-reset>Reset view</button>
       </div>
@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <span data-view-status role="status">Loading model</span>
       </div>
       <details class="assembly-parts" data-assembly-parts>
-        <summary>STLs shown in this assembly</summary>
+        <summary>Printable parts for this view</summary>
         <ul data-assembly-list></ul>
       </details>
     </section>

@@ -5,7 +5,16 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 type Part = { folder: string; name: string };
 type Vector = [number, number, number];
 type Model = Part & { position?: Vector; rotation?: Vector; color?: number };
-type Assembly = { title: string; models: Model[]; rails?: boolean; shelf?: boolean };
+type Assembly = {
+  title: string;
+  models: Model[];
+  rails?: boolean;
+  shelf?: boolean;
+  layout?: boolean;
+  printLayout?: boolean;
+  printParts?: Part[];
+};
+type CatalogGroup = { parts: string[]; plates: string[]; assembly: string | null };
 
 const a06 = 'accessories/a06';
 const bolt = 'accessories/bolt-on';
@@ -95,8 +104,36 @@ const labels: Record<string, string> = {
   bolt_gridfinity: 'Bolt-on 5×5 Gridfinity plate',
   clip_adapter: 'Keyed hook',
   baseplate: '5×5 Gridfinity plate',
+  one_plate: 'Packed print plate',
 };
 const label = (name: string) => labels[name] ?? name.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+
+function familyLabel(folder: string) {
+  const name = groupLabels[folder] ?? folder.split('/').at(-1)!
+    .replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
+  return folder.startsWith('archive/') ? `${name} (archive)` : name;
+}
+
+function layoutParts(meshes: THREE.Mesh[]) {
+  const columns = Math.ceil(Math.sqrt(meshes.length));
+  const gutter = 18;
+  const bounds = meshes.map(mesh => {
+    mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox!;
+  });
+  let y = 0;
+  for (let start = 0; start < meshes.length; start += columns) {
+    let x = 0;
+    let rowDepth = 0;
+    for (let i = start; i < Math.min(start + columns, meshes.length); i++) {
+      const { min, max } = bounds[i];
+      meshes[i].position.set(x - min.x, y - min.y, -min.z);
+      x += max.x - min.x + gutter;
+      rowDepth = Math.max(rowDepth, max.y - min.y);
+    }
+    y += rowDepth + gutter;
+  }
+}
 
 export async function startWorkshop(root: HTMLElement) {
   const sceneHost = root.querySelector<HTMLElement>('[data-scene]')!;
@@ -108,6 +145,12 @@ export async function startWorkshop(root: HTMLElement) {
   const filter = root.querySelector<HTMLInputElement>('[data-filter]')!;
   const catalog = root.querySelector<HTMLElement>('[data-catalog]')!;
   const modelRoot = root.dataset.modelRoot!;
+  const views = new Map(Object.entries(assemblies));
+  function addView(group: string, value: string, view: Assembly, name = view.title) {
+    views.set(value, view);
+    root.querySelector(`[data-${group}]`)!.append(new Option(name, value));
+  }
+  for (const [key, view] of Object.entries(assemblies)) addView('featured', key, view);
   const url = ({ folder, name }: Part) => `${modelRoot}${folder}/${name}.stl`;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 5000);
@@ -180,8 +223,8 @@ export async function startWorkshop(root: HTMLElement) {
   function listAssemblyParts(view: Assembly, single: boolean) {
     assemblyParts.hidden = single;
     if (single) return;
-    const counts = new Map<string, { model: Model; quantity: number }>();
-    for (const model of view.models) {
+    const counts = new Map<string, { model: Part; quantity: number }>();
+    for (const model of view.printParts ?? view.models) {
       const path = url(model);
       const entry = counts.get(path);
       if (entry) entry.quantity++;
@@ -193,7 +236,8 @@ export async function startWorkshop(root: HTMLElement) {
       link.href = url(model);
       link.download = `${model.name}.stl`;
       link.textContent = label(model.name);
-      item.append(link, ` × ${quantity}`);
+      item.append(link);
+      if (!view.printParts) item.append(` × ${quantity}`);
       return item;
     }));
   }
@@ -218,6 +262,7 @@ export async function startWorkshop(root: HTMLElement) {
           if (child.userData.temporary) child.geometry.dispose();
         }
       }
+      if (view.layout) layoutParts(meshes);
       content.add(...meshes);
       if (view.rails) {
         const length = view.title.startsWith('A06') ? 380 : 340;
@@ -234,14 +279,16 @@ export async function startWorkshop(root: HTMLElement) {
         shelf.userData.temporary = true;
         content.add(shelf);
       }
-      status.textContent = single ? 'Drag to orbit · Scroll to zoom' : 'Illustrative assembly · Drag to orbit';
+      if (view.printLayout) status.textContent = 'Print layout · Drag to orbit';
+      else if (single || view.layout) status.textContent = 'Drag to orbit · Scroll to zoom';
+      else status.textContent = 'Illustrative assembly · Drag to orbit';
       frame();
     } catch {
       if (current === revision) status.textContent = 'Model unavailable. Try reloading the page.';
     }
   }
   assemblySelect.addEventListener('change', () => {
-    const assembly = assemblies[assemblySelect.value];
+    const assembly = views.get(assemblySelect.value);
     if (assembly) void show(assembly);
   });
   void show(assemblies.gridfinity);
@@ -249,13 +296,34 @@ export async function startWorkshop(root: HTMLElement) {
   try {
     const response = await fetch(`${modelRoot}catalog.json`);
     if (!response.ok) throw new Error('Catalog unavailable');
-    const groups: Record<string, string[]> = await response.json();
+    const groups: Record<string, CatalogGroup> = await response.json();
+    for (const [folder, group] of Object.entries(groups)) {
+      const name = familyLabel(folder);
+      const models = group.parts.map(part => ({ folder, name: part }));
+      addView('families', `family:${folder}`, { title: `${name} · all parts`, models, layout: true }, name);
+      for (const plate of group.plates) {
+        addView('plates', `plate:${folder}/${plate}`, {
+          title: `${name} · ${label(plate)}`,
+          models: [{ folder, name: plate }],
+          printLayout: true,
+        });
+      }
+      if (group.assembly) {
+        // Early side-profile models use CAD Y as the vertical axis.
+        const zUp = folder === hue || folder === grid || folder === a06 || folder === 'archive/laptop-v8';
+        addView('cad-assemblies', `cad:${folder}`, {
+          title: `${name} · CAD assembly`,
+          models: [{ folder, name: group.assembly, rotation: [zUp ? 0 : quarter, 0, 0] }],
+          printParts: models,
+        }, name);
+      }
+    }
     function populate() {
       const query = filter.value.trim().toLowerCase();
       catalog.replaceChildren();
-      for (const [folder, names] of Object.entries(groups)) {
-        const groupLabel = groupLabels[folder] ?? folder;
-        const visible = names.filter(name => `${groupLabel} ${label(name)} ${name}`.toLowerCase().includes(query));
+      for (const [folder, group] of Object.entries(groups)) {
+        const groupLabel = familyLabel(folder);
+        const visible = [...group.parts, ...group.plates].filter(name => `${groupLabel} ${label(name)} ${name}`.toLowerCase().includes(query));
         if (!visible.length) continue;
         const section = document.createElement('section');
         const heading = document.createElement('h3');
@@ -281,7 +349,17 @@ export async function startWorkshop(root: HTMLElement) {
           item.append(preview, download);
           list.append(item);
         }
-        section.append(heading, list);
+        const familyButton = document.createElement('button');
+        familyButton.type = 'button';
+        familyButton.textContent = 'View all parts in 3D';
+        familyButton.setAttribute('aria-label', `View all parts in 3D for ${groupLabel}`);
+        familyButton.addEventListener('click', () => {
+          const key = `family:${folder}`;
+          assemblySelect.value = key;
+          void show(views.get(key)!);
+          sceneHost.scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+        section.append(heading, familyButton, list);
         catalog.append(section);
       }
       if (!catalog.childElementCount) catalog.textContent = 'No matching parts.';

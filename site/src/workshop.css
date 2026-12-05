@@ -116,3 +116,4 @@
 .assembly-parts summary { cursor: pointer; }
 .assembly-parts ul { margin: .65rem 0 .15rem; }
 .assembly-parts a { color: var(--work-ink); }
+.viewer-toolbar select { max-inline-size: min(100%, 24rem); }
